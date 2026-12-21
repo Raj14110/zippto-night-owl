@@ -1,0 +1,193 @@
+
+============================================================
+FILE: cost_rider_by_hour.csv
+============================================================
+Shape: (24, 2)
+Exact duplicate rows: 0
+
+Columns & Dtypes:
+hour                      int64
+rider_cost_per_order    float64
+
+Null counts:
+None
+
+Sample rows:
+   hour  rider_cost_per_order
+0     0                  58.0
+1     1                  58.0
+2     2                  58.0
+
+============================================================
+FILE: customers.csv
+============================================================
+Shape: (42000, 3)
+Exact duplicate rows: 0
+
+Columns & Dtypes:
+customer_id    str
+city           str
+signup_date    str
+
+Null counts:
+None
+
+Sample rows:
+  customer_id       city signup_date
+0     C000000  Bengaluru  2026-04-28
+1     C000001     Mumbai  2026-02-14
+2     C000002     Mumbai  2026-07-30
+
+============================================================
+FILE: experiment_assignment.csv
+============================================================
+Shape: (42000, 3)
+Exact duplicate rows: 0
+
+Columns & Dtypes:
+customer_id         str
+experiment_group    str
+assigned_at         str
+
+Null counts:
+None
+
+Sample rows:
+  customer_id experiment_group assigned_at
+0     C000000          control  2026-09-28
+1     C000001    free_delivery  2026-09-28
+2     C000002    free_delivery  2026-09-28
+
+============================================================
+FILE: orders.csv
+============================================================
+Shape: (340249, 15)
+Exact duplicate rows: 1133
+
+Columns & Dtypes:
+order_id                 str
+customer_id              str
+store_id                 str
+rider_id                 str
+city                     str
+created_at               str
+source_system            str
+status                   str
+gmv                  float64
+discount             float64
+delivery_fee         float64
+promo_code               str
+promised_minutes       int64
+delivered_minutes    float64
+is_test                 bool
+
+Null counts:
+promo_code           280899
+delivered_minutes     18921
+
+Sample rows:
+   order_id customer_id store_id rider_id       city            created_at source_system     status     gmv  discount  delivery_fee promo_code  promised_minutes  delivered_minutes  is_test
+0  O0070731     C035633   SGUR06  RGUR039   Gurugram  2026-08-24T13:17:47Z    legacy_pos  DELIVERED  675.72       0.0          15.0        NaN                10               13.0    False
+1  O0281663     C000552   SMUM04  RMUM037     mumbai   2026-11-10 18:02:19           app  DELIVERED  491.49       0.0          15.0        NaN                10                9.0    False
+2  O0129039     C001505   SBEN04  RBEN045  Bengaluru   2026-09-22 07:25:16           app  DELIVERED  953.03       0.0          15.0        NaN                10               10.0    False
+
+============================================================
+FILE: riders.csv
+============================================================
+Shape: (240, 2)
+Exact duplicate rows: 0
+
+Columns & Dtypes:
+rider_id    str
+city        str
+
+Null counts:
+None
+
+Sample rows:
+  rider_id       city
+0  RBEN000  Bengaluru
+1  RBEN001  Bengaluru
+2  RBEN002  Bengaluru
+
+============================================================
+FILE: stores.csv
+============================================================
+Shape: (28, 3)
+Exact duplicate rows: 0
+
+Columns & Dtypes:
+store_id          str
+city              str
+night_enabled    bool
+
+Null counts:
+None
+
+Sample rows:
+  store_id       city  night_enabled
+0   SBEN00  Bengaluru           True
+1   SBEN01  Bengaluru           True
+2   SBEN02  Bengaluru           True
+
+============================================================
+ORDERS DEEP CHECK
+============================================================
+
+Unique 'order_id': 336547 / 340249 rows
+
+Unique values in 'city':
+city
+Bengaluru     80300
+Mumbai        72839
+Gurugram      42640
+Hyderabad     42111
+Bombay        15687
+mumbai        15577
+bengaluru     11624
+Bangalore     11578
+BLR           11501
+Gurgaon        9228
+gurugram       9088
+hyderabad      9041
+Hyd            9035
+
+Numeric summary:
+                 gmv       discount   delivery_fee  promised_minutes  delivered_minutes
+count  340249.000000  340249.000000  340249.000000     340249.000000      321328.000000
+mean      538.103122      11.347060      14.239733         10.476048           9.436034
+std       311.455692      25.337552       4.622034          1.467524           3.446912
+min     -3166.670000       0.000000       0.000000         10.000000           4.000000
+25%       362.630000       0.000000      15.000000         10.000000           7.000000
+50%       501.250000       0.000000      15.000000         10.000000           9.000000
+75%       685.780000       0.000000      15.000000         10.000000          12.000000
+max      4088.400000      75.000000      25.000000         15.000000          27.000000
+
+============================================================
+FULL cost_rider_by_hour.csv
+============================================================
+    hour  rider_cost_per_order
+0      0                  58.0
+1      1                  58.0
+2      2                  58.0
+3      3                  58.0
+4      4                  42.0
+5      5                  42.0
+6      6                  34.0
+7      7                  34.0
+8      8                  34.0
+9      9                  34.0
+10    10                  34.0
+11    11                  34.0
+12    12                  34.0
+13    13                  34.0
+14    14                  34.0
+15    15                  34.0
+16    16                  34.0
+17    17                  34.0
+18    18                  34.0
+19    19                  34.0
+20    20                  34.0
+21    21                  34.0
+22    22                  42.0
+23    23                  42.0
