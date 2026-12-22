@@ -13,10 +13,10 @@ Null counts:
 None
 
 Sample rows:
-   hour  rider_cost_per_order
-0     0                  58.0
-1     1                  58.0
-2     2                  58.0
+    hour  rider_cost_per_order
+8      8                  34.0
+16    16                  34.0
+0      0                  58.0
 
 ============================================================
 FILE: customers.csv
@@ -33,10 +33,10 @@ Null counts:
 None
 
 Sample rows:
-  customer_id       city signup_date
-0     C000000  Bengaluru  2026-04-28
-1     C000001     Mumbai  2026-02-14
-2     C000002     Mumbai  2026-07-30
+      customer_id       city signup_date
+5457      C005457  Hyderabad  2025-07-30
+38509     C038509     Mumbai  2026-06-29
+25536     C025536   Gurugram  2026-02-17
 
 ============================================================
 FILE: experiment_assignment.csv
@@ -53,10 +53,10 @@ Null counts:
 None
 
 Sample rows:
-  customer_id experiment_group assigned_at
-0     C000000          control  2026-09-28
-1     C000001    free_delivery  2026-09-28
-2     C000002    free_delivery  2026-09-28
+      customer_id experiment_group assigned_at
+5457      C005457          control  2026-09-28
+38509     C038509    free_delivery  2026-09-28
+25536     C025536    free_delivery  2026-09-28
 
 ============================================================
 FILE: orders.csv
@@ -86,10 +86,10 @@ promo_code           280899
 delivered_minutes     18921
 
 Sample rows:
-   order_id customer_id store_id rider_id       city            created_at source_system     status     gmv  discount  delivery_fee promo_code  promised_minutes  delivered_minutes  is_test
-0  O0070731     C035633   SGUR06  RGUR039   Gurugram  2026-08-24T13:17:47Z    legacy_pos  DELIVERED  675.72       0.0          15.0        NaN                10               13.0    False
-1  O0281663     C000552   SMUM04  RMUM037     mumbai   2026-11-10 18:02:19           app  DELIVERED  491.49       0.0          15.0        NaN                10                9.0    False
-2  O0129039     C001505   SBEN04  RBEN045  Bengaluru   2026-09-22 07:25:16           app  DELIVERED  953.03       0.0          15.0        NaN                10               10.0    False
+        order_id customer_id store_id rider_id       city            created_at source_system     status     gmv  discount  delivery_fee promo_code  promised_minutes  delivered_minutes  is_test
+83296   O0020061     C003794   SMUM04  RMUM046     mumbai   2026-08-10 14:54:21           app  DELIVERED  624.43      75.0          15.0     SAVE15                10               10.0    False
+314844  O0205493     C029899   SBEN05  RBEN043  Bengaluru  2026-10-16T09:53:47Z    legacy_pos  DELIVERED  546.96       0.0          15.0        NaN                10               12.0    False
+322643  O0029906     C026402   SBEN05  RBEN032  Bangalore   2026-08-14 06:58:43           app  DELIVERED  271.58       0.0          15.0        NaN                10               13.0    False
 
 ============================================================
 FILE: riders.csv
@@ -105,10 +105,10 @@ Null counts:
 None
 
 Sample rows:
-  rider_id       city
-0  RBEN000  Bengaluru
-1  RBEN001  Bengaluru
-2  RBEN002  Bengaluru
+   rider_id       city
+24  RBEN024  Bengaluru
+6   RBEN006  Bengaluru
+93  RMUM033     Mumbai
 
 ============================================================
 FILE: stores.csv
@@ -125,16 +125,16 @@ Null counts:
 None
 
 Sample rows:
-  store_id       city  night_enabled
-0   SBEN00  Bengaluru           True
-1   SBEN01  Bengaluru           True
-2   SBEN02  Bengaluru           True
+   store_id       city  night_enabled
+9    SMUM02     Mumbai           True
+25   SHYD04  Hyderabad          False
+8    SMUM01     Mumbai           True
 
 ============================================================
 ORDERS DEEP CHECK
 ============================================================
 
-Unique 'order_id': 336547 / 340249 rows
+Unique 'order_id': 336547 out of 340249 rows
 
 Unique values in 'city':
 city
@@ -151,6 +151,8 @@ Gurgaon        9228
 gurugram       9088
 hyderabad      9041
 Hyd            9035
+
+Sample 'created_at': ['2026-08-10 14:54:21', '2026-10-16T09:53:47Z', '2026-08-14 06:58:43', '2026-09-01 07:24:07', '2026-09-08T09:44:07Z', '2026-10-02 19:52:46', '2026-10-04 08:31:02', '2026-08-10 20:46:59']
 
 Numeric summary:
                  gmv       discount   delivery_fee  promised_minutes  delivered_minutes

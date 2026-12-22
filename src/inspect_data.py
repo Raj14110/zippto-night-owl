@@ -18,7 +18,7 @@ for path in sorted(DATA_DIR.glob("*.csv")):
     nulls = df.isna().sum()
     nulls = nulls[nulls > 0]
     log("\nNull counts:\n" + (nulls.to_string() if not nulls.empty else "None"))
-    log("\nSample rows:\n" + df.head(3).to_string())
+    log("\nSample rows:\n" + df.sample(n=3, random_state=42).to_string())
 
 orders_path = DATA_DIR / "orders.csv"
 if orders_path.exists():
@@ -26,12 +26,12 @@ if orders_path.exists():
     log(f"\n{'='*60}\nORDERS DEEP CHECK\n{'='*60}")
     for col in orders.columns:
         cl = col.lower()
-        if "city" in cl:
+        if cl =="city":
             log(f"\nUnique values in '{col}':\n{orders[col].value_counts(dropna=False).head(30).to_string()}")
-        if "order" in cl and "id" in cl:
-            log(f"\nUnique '{col}': {orders[col].nunique()} / {len(orders)} rows")
-        if any(k in cl for k in ["time", "date", "ts"]):
-            log(f"\nSample '{col}': {orders[col].dropna().astype(str).head(8).tolist()}")
+        elif cl =="order_id":
+            log(f"\nUnique '{col}': {orders[col].nunique()} out of {len(orders)} rows")
+        elif cl =="created_at":
+            log(f"\nSample '{col}': {orders[col].dropna().astype(str).sample(n=min(8, len(orders)), random_state=42).tolist()}")
     log("\nNumeric summary:\n" + orders.describe().to_string())
 
 rider_cost = DATA_DIR / "cost_rider_by_hour.csv"
