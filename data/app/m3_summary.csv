@@ -1,0 +1,13 @@
+question,metric,answer
+Q1,Delivered orders (all 16 weeks),"316,981"
+Q2,Top city net GMV (post-launch),"Bengaluru (INR 32,123,771.74)"
+Q3,Night order share (post-launch),16.89%
+Q4,AOV Night vs Day (post-launch),Night INR 475.08 | Day INR 575.30
+Q5,On-time % Night vs Day (post-launch),Night 80.31% | Day 66.58%
+Q6,CM/order Night vs Day (incl. 0-order nights),Night INR -24.36 | Day INR 94.88
+Q7,Most negative city CM/night order,Hyderabad (INR -54.67)
+Q8,Night repeat rate (>=2 orders),85.72%
+Q9,Refund rate GMV% Night vs Day,Night 2.72% | Day 1.81%
+Q10,Duplicate rows removed (confirm in log),"exact=1,133 | dup_order_id=3,702"
+Q11,Raw UTC timestamp rows (confirm in log),"102,224"
+Q12,Free delivery lift (night orders/user),0.7467 vs 0.6501 (+14.85%)

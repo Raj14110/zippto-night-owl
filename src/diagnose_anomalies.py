@@ -73,8 +73,8 @@ refunded["parent_ts"] = refunded["parent_order_id"].map(delivered.set_index("ord
 lag_h = (refunded["created_at_ist"] - refunded["parent_ts"]).dt.total_seconds() / 3600
 
 launch = pd.Timestamp("2026-09-28 00:00:00")
-p_night = refunded["parent_ts"].dt.hour < 4
-r_night = refunded["created_at_ist"].dt.hour < 4
+p_night = refunded["parent_ts"].dt.hour < 4 # order at night(before 4 am)
+r_night = refunded["created_at_ist"].dt.hour < 4 # refund at night(defore 4 am)
 p_post = refunded["parent_ts"] >= launch
 r_post = refunded["created_at_ist"] >= launch
 
@@ -82,8 +82,8 @@ print("\n=== 3. REFUND +6H SHIFT ===")
 print(f"Refund rows: {len(refunded):,} | Matched 1-to-1 to DELIVERED parent: {refunded['parent_ts'].notna().sum():,}")
 print(f"All end with '-R': {refunded['order_id'].str.endswith('-R').all()}")
 print(f"Timestamp lag (hours): min={lag_h.min()}, max={lag_h.max()}, mean={lag_h.mean()}")
-print(f"Misplaced night -> day    : {(p_night & ~r_night).sum():,}")
-print(f"Misplaced day -> night    : {(~p_night & r_night).sum():,}")
-print(f"Misplaced pre -> post     : {(~p_post & r_post).sum():,}")
+print(f"order at night refund at day    : {(p_night & ~r_night).sum():,}")
+print(f"order at day refund at night    : {(~p_night & r_night).sum():,}")
+print(f"ordered pre-launch -> refunded post-launch     : {(~p_post & r_post).sum():,}")
 sample = refunded[p_night].iloc[0]
 print(f"Sample pair: {sample['parent_order_id']} ({sample['parent_ts']}) -> {sample['order_id']} ({sample['created_at_ist']})")

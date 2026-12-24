@@ -25,32 +25,32 @@ def main():
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     # 1. Load raw tables (never modify data/raw/)
-    raw = pd.read_csv(RAW_DIR / "orders.csv")
+    orders = pd.read_csv(RAW_DIR / "orders.csv")
     customers = pd.read_csv(RAW_DIR / "customers.csv")
     stores = pd.read_csv(RAW_DIR / "stores.csv")
     riders = pd.read_csv(RAW_DIR / "riders.csv")
     exp = pd.read_csv(RAW_DIR / "experiment_assignment.csv")
 
-    raw_rows = len(raw)
-    raw_unique_ids = raw["order_id"].nunique()
-    raw_exact_dups = int(raw.duplicated().sum())
-    raw_city_variants = raw["city"].nunique()
-    raw_test_rows = int(raw["is_test"].sum())
+    raw_rows = len(orders)
+    raw_unique_ids = orders["order_id"].nunique()
+    raw_exact_dups = int(orders.duplicated().sum())
+    raw_city_variants = orders["city"].nunique()
+    raw_test_rows = int(orders["is_test"].sum())
 
     # 2. Identify UTC timestamps ('Z' suffix) and verify match with legacy_pos
-    is_utc = raw["created_at"].astype(str).str.endswith("Z")
+    is_utc = orders["created_at"].astype(str).str.endswith("Z")
     raw_utc_rows = int(is_utc.sum())
-    raw_legacy_rows = int((raw["source_system"] == "legacy_pos").sum())
+    raw_legacy_rows = int((orders["source_system"] == "legacy_pos").sum())
     assert raw_utc_rows == raw_legacy_rows, "UTC suffix does not match legacy_pos!"
 
     raw_naive = pd.to_datetime(
-        raw["created_at"].str.replace("T", " ", regex=False).str.replace("Z", "", regex=False)
+        orders["created_at"].str.replace("T", " ", regex=False).str.replace("Z", "", regex=False)
     )
-    before_ct = pd.crosstab(raw_naive.dt.hour, raw["source_system"], normalize="columns") * 100
+    before_ct = pd.crosstab(raw_naive.dt.hour, orders["source_system"], normalize="columns") * 100
     max_diff_before = (before_ct["app"] - before_ct["legacy_pos"]).abs().max()
 
     # 3. Standardize city names (strip trailing spaces + lowercase + map)
-    df = raw.copy()
+    df = orders.copy()
     df["city_raw"] = df["city"]
     df["city"] = df["city"].astype(str).str.strip().str.lower().map(CITY_MAP)
     assert df["city"].isna().sum() == 0, "Found unmapped city string!"
