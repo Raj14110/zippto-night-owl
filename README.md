@@ -14,7 +14,8 @@ End-to-end profitability and experimentation audit of Zippto's late-night dark-s
 
 ## Repository Structure
 - `app.py` — Streamlit + Plotly dashboard reading only the 8 lightweight CSVs in `data/app/` with `@st.cache_data` (4 tabs, interactive rollout counterfactual slider).
-- `requirements.txt` — Minimal cloud dependencies (`streamlit`, `pandas`, `plotly`).
+- `requirements-analysis.txt` —  dependencies for the whole project except the dependencies for the app (`numpy`, `pandas`, `duckdb`,`scipy`,`statsmodels`).
+
 - `src/clean_data.py` — Deduplication, test-row filtering, city canonicalization, UTC→IST conversion, and refund parent join.
 - `src/diagnose_anomalies.py` — Data quality diagnostic checks (duplicates, UTC offset, refund linkage).
 - `src/unit_economics.py` — Per-order revenue, 22% margin reversal, rider/packaging costs, and `₹2,300`/store-night fixed allocation across `896` active store-nights.
