@@ -1,0 +1,25 @@
+=== 1. DUPLICATES ===
+Total extra order_id rows : 3,702
+Exact duplicates          : 1,133
+Non-exact dup pairs       : 2,569 (5,138 rows)
+  Raw city differs        : 1,794 (city only: 1,022)
+  Raw created_at differs  : 1,547 (ts only: 775)
+  Both differ (overlap)   : 772
+  Still differ after clean: city=0, ist=0
+
+=== 2. UTC vs IST ===
+ends_with_Z     False    True     All
+source_system                        
+app            238025       0  238025
+legacy_pos          0  102224  102224
+All            238025  102224  340249
+Max hourly share diff (app vs legacy_pos): 5.73 pp -> 0.28 pp
+
+=== 3. REFUND +6H SHIFT ===
+Refund rows: 10,005 | Matched 1-to-1 to DELIVERED parent: 10,005
+All end with '-R': True
+Timestamp lag (hours): min=6.0, max=6.0, mean=6.0
+order at night refund at day    : 1,357
+order at day refund at night    : 2,946
+ordered pre-launch -> refunded post-launch     : 33
+Sample pair: O0191471 (2026-10-07 02:55:34) -> O0191471-R (2026-10-07 08:55:34)
