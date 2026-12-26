@@ -1,0 +1,101 @@
+========================================================================
+1. ASSIGNMENT AUDIT & SRM CHECK
+========================================================================
+Whitespace fixes in experiment_assignment.csv: {'customer_id': 0, 'experiment_group': 0, 'assigned_at': 1}
+Unique assigned_at after strip: ['2026-09-28']
+Groups: free_delivery=21,098 (50.23%), control=20,902 (49.77%)
+SRM chi2=0.9147, p=0.3389 -> PASS (no SRM)
+Post-launch delivered orders from unassigned customers: 0
+
+========================================================================
+2. TREATMENT INTEGRITY (DELIVERY FEE & PROMO CHECK)
+========================================================================
+period  band experiment_group  orders  mean_fee  pct_zero_fee  mean_discount  pct_promo
+  Post   Day          control   71512      15.0           0.0          11.69      17.87
+  Post   Day    free_delivery   72871      15.0           0.0          11.76      17.91
+  Post Night          control   13589      25.0           0.0          10.97      18.25
+  Post Night    free_delivery   15754       0.0         100.0          10.73      18.01
+   Pre   Day          control   71362      15.0           0.0          11.87      18.09
+   Pre   Day    free_delivery   71893      15.0           0.0          11.81      17.99
+
+ USERS TABLE SAMPLE-------
+
+customer_id experiment_group assigned_at      city signup_date  pre_orders  pre_gmv  pre_net_gmv  pre_cm_bf  night_orders  night_gmv  night_net_gmv  night_cm_bf  day_orders  day_gmv  day_net_gmv  day_cm_bf  total_orders  total_gmv  total_net_gmv  total_cm_bf  activated_night  repeat_night_all  signup_days_before_launch
+    C041858    free_delivery  2026-09-28 Hyderabad  2026-07-10         2.0   745.36       745.36     103.98           4.0    2760.11        2760.11       347.22         5.0  2581.91      2370.56     379.14           9.0    5342.02        5130.67       726.36                1                 1                         80
+    C022152          control  2026-09-28 Hyderabad  2025-11-30         2.0  1424.19      1424.19     261.32           1.0     486.88         486.88        67.11         0.0     0.00         0.00       0.00           1.0     486.88         486.88        67.11                1                 0                        302
+    C039158    free_delivery  2026-09-28    Mumbai  2025-09-21         2.0  1094.78      1094.78     172.85           3.0    1377.71        1217.06        59.82         5.0  3270.60      3270.60     589.53           8.0    4648.31        4487.66       649.36                1                 1                        372
+    C000118    free_delivery  2026-09-28 Bengaluru  2026-03-29         6.0  4745.67      4745.67     863.55           0.0       0.00           0.00         0.00         3.0  1402.99      1402.99     222.66           3.0    1402.99        1402.99       222.66                0                 0                        183
+    C035274    free_delivery  2026-09-28 Hyderabad  2026-03-30        11.0  6313.72      6071.88    1014.47           6.0    2340.62        2340.62       124.94        13.0  8944.93      8944.93    1605.38          19.0   11285.55       11285.55      1730.32                1                 1                        182
+
+ ---------------------------------------------------------------
+
+
+========================================================================
+3. PRE-LAUNCH BALANCE CHECK (ALL 42,000 USERS)
+========================================================================
+  pre_orders                  : treat=   3.408 | ctrl=   3.414 | diff=  -0.007 | p=0.8257
+  pre_gmv                     : treat=1961.779 | ctrl=1972.911 | diff= -11.131 | p=0.5337
+  pre_cm_bf                   : treat= 323.370 | ctrl= 325.971 | diff=  -2.601 | p=0.3934
+  signup_days_before_launch   : treat= 253.617 | ctrl= 256.569 | diff=  -2.952 | p=0.0088
+  city_mix (chi2)             : chi2=2.4062, p=0.4925
+
+========================================================================
+4. CUSTOMER-LEVEL RESULTS (ALL 42,000 ASSIGNED USERS)
+========================================================================
+Mann-Whitney robustness (night_orders_per_user): U=222,638,186, p=1.6048e-02
+
+ -----------summary rows---------------
+
+[{'level': 'customer', 'metric': 'night_orders_per_user', 'treat_mean': np.float64(0.74670584889563), 'ctrl_mean': np.float64(0.6501291742416994), 'abs_lift': np.float64(0.0965766746539306), 'rel_lift_pct': np.float64(14.854997818945147), 'ci_low': np.float64(0.06696001601422703), 'ci_high': np.float64(0.12619333329363416), 'se': np.float64(0.01511037753112376), 'p_value': np.float64(1.6609750493178342e-10), 'note': 'Q12 primary'}, {'level': 'customer', 'metric': 'activated_night_rate', 'treat_mean': 0.21528106929566784, 'ctrl_mean': 0.2117500717634676, 'abs_lift': 0.0035309975322002363, 'rel_lift_pct': 1.6675307369645065, 'ci_low': np.float64(-0.004307049686671501), 'ci_high': np.float64(0.011369044751071974), 'se': np.float64(0.003999077167079219), 'p_value': np.float64(0.3772794577213896), 'note': '>=1 night order'}, {'level': 'customer', 'metric': 'repeat_night_all_assigned', 'treat_mean': 0.18968622618257655, 'ctrl_mean': 0.17629891876375467, 'abs_lift': 0.013387307418821881, 'rel_lift_pct': 7.593527806464451, 'ci_low': np.float64(0.005993058904126456), 'ci_high': np.float64(0.020781555933517305), 'se': np.float64(0.003772645096042741), 'p_value': np.float64(0.0003888785278938343), 'note': '>=2 night orders (ITT)'}, {'level': 'customer', 'metric': 'day_orders_per_user', 'treat_mean': np.float64(3.4539292823964356), 'ctrl_mean': np.float64(3.421299397186872), 'abs_lift': np.float64(0.03262988520956345), 'rel_lift_pct': np.float64(0.9537278507806946), 'ci_low': np.float64(-0.02597754694935544), 'ci_high': np.float64(0.09123731736848234), 'se': np.float64(0.029901438476350146), 'p_value': np.float64(0.2751700305902763), 'note': 'Cannibalization check'}, {'level': 'customer', 'metric': 'total_orders_per_user', 'treat_mean': np.float64(4.200635131292065), 'ctrl_mean': np.float64(4.071428571428571), 'abs_lift': np.float64(0.12920655986349416), 'rel_lift_pct': np.float64(3.173494452787584), 'ci_low': np.float64(0.06352837967175258), 'ci_high': np.float64(0.19488474005523576), 'se': np.float64(0.033508924066544404), 'p_value': np.float64(0.00011548372926808859), 'note': 'Night + Day combined'}, {'level': 'customer', 'metric': 'night_net_gmv_per_user', 'treat_mean': np.float64(345.48095554080953), 'ctrl_mean': np.float64(300.0764893311645), 'abs_lift': np.float64(45.40446620964502), 'rel_lift_pct': np.float64(15.130964212106823), 'ci_low': np.float64(31.222299564185597), 'ci_high': np.float64(59.58663285510445), 'se': np.float64(7.235721330949947), 'p_value': np.float64(3.529784492785816e-10), 'note': 'Post-launch night'}, {'level': 'customer', 'metric': 'night_cm_before_fixed_per_user', 'treat_mean': np.float64(25.708060384870606), 'ctrl_mean': np.float64(38.44217255764999), 'abs_lift': np.float64(-12.734112172779383), 'rel_lift_pct': np.float64(-33.125370720613176), 'ci_low': np.float64(-14.346891615063358), 'ci_high': np.float64(-11.121332730495409), 'se': np.float64(0.8228361758098844), 'p_value': np.float64(7.309177029119745e-54), 'note': 'Profitability before fixed'}, {'level': 'customer', 'metric': 'total_cm_before_fixed_per_user', 'treat_mean': np.float64(354.3652692956679), 'ctrl_mean': np.float64(362.1179815998469), 'abs_lift': np.float64(-7.752712304179056), 'rel_lift_pct': np.float64(-2.1409354680282267), 'ci_low': np.float64(-13.934194230282685), 'ci_high': np.float64(-1.5712303780754278), 'se': np.float64(3.1537843684174294), 'p_value': np.float64(0.013966564964229952), 'note': 'All-day CM before fixed'}, {'level': 'customer_conditional', 'metric': 'repeat_night_conditional', 'treat_mean': 0.8811096433289299, 'ctrl_mean': 0.8325802078626299, 'abs_lift': 0.048529435466300064, 'rel_lift_pct': 5.828800037282056, 'ci_low': np.float64(0.03405257512959046), 'ci_high': np.float64(0.06300629580300968), 'se': np.float64(0.007386288957808019), 'p_value': np.float64(5.153593798879519e-11), 'note': 'Conditional on >=1 night order (selection caveat)'}]
+
+========================================================================
+5. ORDER-LEVEL NIGHT GUARDRAILS (CUSTOMER-CLUSTERED SEs)
+========================================================================
+  gmv               : cl_se=2.6531 vs naive_se=2.6453 (ratio=1.00x)
+  delivery_fee      : cl_se=0.0000 vs naive_se=0.0000 (ratio=2.13x)
+  discount          : cl_se=0.2810 vs naive_se=0.2811 (ratio=1.00x)
+  net_revenue       : cl_se=0.5923 vs naive_se=0.5913 (ratio=1.00x)
+  cm_before_fixed   : cl_se=0.5923 vs naive_se=0.5913 (ratio=1.00x)
+  is_on_time        : cl_se=0.0047 vs naive_se=0.0047 (ratio=1.00x)
+  has_refund        : cl_se=0.0024 vs naive_se=0.0025 (ratio=0.99x)
+
+=== Full Experiment Summary Table ===
+               level                         metric  treat_mean  ctrl_mean  abs_lift  rel_lift_pct   ci_low  ci_high  p_value
+            customer          night_orders_per_user      0.7467     0.6501    0.0966       14.8550   0.0670   0.1262   0.0000
+            customer           activated_night_rate      0.2153     0.2118    0.0035        1.6675  -0.0043   0.0114   0.3773
+            customer      repeat_night_all_assigned      0.1897     0.1763    0.0134        7.5935   0.0060   0.0208   0.0004
+            customer            day_orders_per_user      3.4539     3.4213    0.0326        0.9537  -0.0260   0.0912   0.2752
+            customer          total_orders_per_user      4.2006     4.0714    0.1292        3.1735   0.0635   0.1949   0.0001
+            customer         night_net_gmv_per_user    345.4810   300.0765   45.4045       15.1310  31.2223  59.5866   0.0000
+            customer night_cm_before_fixed_per_user     25.7081    38.4422  -12.7341      -33.1254 -14.3469 -11.1213   0.0000
+            customer total_cm_before_fixed_per_user    354.3653   362.1180   -7.7527       -2.1409 -13.9342  -1.5712   0.0140
+customer_conditional       repeat_night_conditional      0.8811     0.8326    0.0485        5.8288   0.0341   0.0630   0.0000
+     order_clustered                            gmv    475.5359   474.5427    0.9932        0.2093  -4.2067   6.1932   0.7081
+     order_clustered                   delivery_fee      0.0000    25.0000  -25.0000     -100.0000 -25.0000 -25.0000   0.0000
+     order_clustered                       discount     10.7251    10.9733   -0.2482       -2.2615  -0.7989   0.3026   0.3771
+     order_clustered                    net_revenue     99.4286   124.1301  -24.7014      -19.8996 -25.8623 -23.5406   0.0000
+     order_clustered                cm_before_fixed     34.4286    59.1301  -24.7014      -41.7747 -25.8623 -23.5406   0.0000
+     order_clustered                     is_on_time      0.8036     0.8026    0.0010        0.1302  -0.0081   0.0102   0.8227
+     order_clustered                     has_refund      0.0468     0.0456    0.0013        2.8401  -0.0035   0.0061   0.5964
+
+=== Experiment By City (BH-FDR corrected) ===
+     city  n_treat  n_ctrl  treat_orders_per_user  ctrl_orders_per_user  abs_lift  rel_lift_pct  ci_low  ci_high  p_value  treat_cm_bf_per_user  ctrl_cm_bf_per_user  cm_bf_diff_per_user  cm_bf_p_value  p_fdr_bh  cm_bf_p_fdr_bh
+Bengaluru     7255    7119                 0.7359                0.6646    0.0713       10.7359  0.0208   0.1219   0.0057               26.1454              39.0873             -12.9419            0.0    0.0076             0.0
+ Gurugram     3729    3798                 0.7654                0.6280    0.1374       21.8788  0.0665   0.2083   0.0001               25.8816              36.4575             -10.5759            0.0    0.0003             0.0
+Hyderabad     3727    3731                 0.7124                0.6449    0.0675       10.4676 -0.0017   0.1367   0.0558               24.5491              39.4010             -14.8519            0.0    0.0558             0.0
+   Mumbai     6387    6254                 0.7681                0.6503    0.1178       18.1175  0.0636   0.1720   0.0000               25.7863              38.3411             -12.5548            0.0    0.0001             0.0
+
+=== Weekly Night Orders per Assigned User (Weeks 9-16) ===
+ order_week  control  free_delivery  rel_lift_pct
+          9   0.0794         0.1084       36.5735
+         10   0.0789         0.1003       27.1882
+         11   0.0851         0.0954       12.0466
+         12   0.0790         0.0904       14.4234
+         13   0.0801         0.0883       10.1906
+         14   0.0815         0.0917       12.5093
+         15   0.0819         0.0880        7.4668
+         16   0.0843         0.0842       -0.0289
+
+MDE (80% power, alpha=0.05): 0.0399 night orders/user (6.13% relative lift)
+
+Exported 3 CSVs to: data\app

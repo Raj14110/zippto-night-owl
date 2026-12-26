@@ -8,10 +8,19 @@ from statsmodels.stats.multitest import multipletests
 from statsmodels.stats.power import TTestIndPower
 
 
+OUT_PATH = Path("docs/experiment_analysis.txt")
+lines = []
+def log(*args, sep=" "):
+    text = sep.join(str(a) for a in args)
+    print(text)
+    lines.append(text)
+
 ROOT = Path(__file__).resolve().parent.parent
 ORDERS_PATH = ROOT / "data" / "processed" / "orders_unit_economics.csv"
 EA_PATH = ROOT / "data" / "raw" / "experiment_assignment.csv"
 CUST_PATH = ROOT / "data" / "raw" / "customers.csv"
+
+
 APP_DIR = ROOT / "data" / "app"
 APP_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -89,30 +98,30 @@ ord_ea["is_treat"] = (ord_ea["experiment_group"] == "free_delivery").astype(int)
 # -------------------------------------------------------------------------
 # 1. Assignment Audit & SRM Check
 # -------------------------------------------------------------------------
-print("=" * 72)
-print("1. ASSIGNMENT AUDIT & SRM CHECK")
-print("=" * 72)
-print("Whitespace fixes in experiment_assignment.csv:", ws_issues)
-print("Unique assigned_at after strip:", ea["assigned_at"].unique().tolist())
+log("=" * 72)
+log("1. ASSIGNMENT AUDIT & SRM CHECK")
+log("=" * 72)
+log("Whitespace fixes in experiment_assignment.csv:", ws_issues)
+log("Unique assigned_at after strip:", ea["assigned_at"].unique().tolist())
 
 n_treat = int((ea["experiment_group"] == "free_delivery").sum())
 n_ctrl = int((ea["experiment_group"] == "control").sum())
 n_tot = len(ea)
 chi2_srm, p_srm = stats.chisquare([n_treat, n_ctrl], f_exp=[n_tot / 2, n_tot / 2])
-print(
+log(
     f"Groups: free_delivery={n_treat:,} ({n_treat/n_tot*100:.2f}%), "
     f"control={n_ctrl:,} ({n_ctrl/n_tot*100:.2f}%)"
 )
-print(f"SRM chi2={chi2_srm:.4f}, p={p_srm:.4f} -> {'PASS (no SRM)' if p_srm >= 0.01 else 'FAIL (investigate SRM)'}")
+log(f"SRM chi2={chi2_srm:.4f}, p={p_srm:.4f} -> {'PASS (no SRM)' if p_srm >= 0.01 else 'FAIL (investigate SRM)'}")
 unassigned_post = int((~orders.loc[orders["is_post_launch"], "customer_id"].isin(ea["customer_id"])).sum())
-print(f"Post-launch delivered orders from unassigned customers: {unassigned_post:,}")
+log(f"Post-launch delivered orders from unassigned customers: {unassigned_post:,}")
 
 # -------------------------------------------------------------------------
 # 2. Treatment Integrity (delivery fee & promo check)
 # -------------------------------------------------------------------------
-print("\n" + "=" * 72)
-print("2. TREATMENT INTEGRITY (DELIVERY FEE & PROMO CHECK)")
-print("=" * 72)
+log("\n" + "=" * 72)
+log("2. TREATMENT INTEGRITY (DELIVERY FEE & PROMO CHECK)")
+log("=" * 72)
 integrity = (
     ord_ea.assign(period=np.where(ord_ea["is_post_launch"], "Post", "Pre"),
                   band=np.where(ord_ea["is_night"], "Night", "Day"))
@@ -125,7 +134,7 @@ integrity = (
         pct_promo=("promo_code", lambda s: s.notna().mean() * 100),
     )
 )
-print(integrity.round(2).to_string(index=False))
+log(integrity.round(2).to_string(index=False))
 
 # -------------------------------------------------------------------------
 # 3. Customer-Level Table (ALL 42,000 assigned users — zero-order kept!)
@@ -143,10 +152,10 @@ def agg_user(sub, prefix):
         )
     )
 
-pre_all = ord_ea.loc[~ord_ea["is_post_launch"]]
-post_night = ord_ea.loc[ord_ea["is_post_launch"] & ord_ea["is_night"]]
-post_day = ord_ea.loc[ord_ea["is_post_launch"] & ~ord_ea["is_night"]]
-post_all = ord_ea.loc[ord_ea["is_post_launch"]]
+pre_all = ord_ea.loc[~ord_ea["is_post_launch"]]# all pre launch orders
+post_night = ord_ea.loc[ord_ea["is_post_launch"] & ord_ea["is_night"]] # post launch night orders
+post_day = ord_ea.loc[ord_ea["is_post_launch"] & ~ord_ea["is_night"]]# post launch day orders
+post_all = ord_ea.loc[ord_ea["is_post_launch"]]# all post launch orders
 
 users = ea.copy()
 for sub, pfx in [(pre_all, "pre"), (post_night, "night"), (post_day, "day"), (post_all, "total")]:
@@ -157,25 +166,28 @@ users["activated_night"] = (users["night_orders"] >= 1).astype(int)
 users["repeat_night_all"] = (users["night_orders"] >= 2).astype(int)
 users["signup_days_before_launch"] = (pd.Timestamp("2026-09-28") - pd.to_datetime(users["signup_date"])).dt.days
 
+log("\n USERS TABLE SAMPLE-------\n")
+log(users.sample(n=5,random_state=32).round(2).to_string(index=False))
+log("\n ---------------------------------------------------------------\n")
 # Balance check
-print("\n" + "=" * 72)
-print("3. PRE-LAUNCH BALANCE CHECK (ALL 42,000 USERS)")
-print("=" * 72)
+log("\n" + "=" * 72)
+log("3. PRE-LAUNCH BALANCE CHECK (ALL 42,000 USERS)")
+log("=" * 72)
 ut = users.loc[users["experiment_group"] == "free_delivery"]
 uc = users.loc[users["experiment_group"] == "control"]
 for col in ["pre_orders", "pre_gmv", "pre_cm_bf", "signup_days_before_launch"]:
     m1, m0, diff, _, lo, hi, p = welch_diff_ci(ut[col], uc[col])
-    print(f"  {col:28s}: treat={m1:8.3f} | ctrl={m0:8.3f} | diff={diff:+8.3f} | p={p:.4f}")
+    log(f"  {col:28s}: treat={m1:8.3f} | ctrl={m0:8.3f} | diff={diff:+8.3f} | p={p:.4f}")
 ct_city = pd.crosstab(users["city"], users["experiment_group"])
 chi2_city, p_city, _, _ = stats.chi2_contingency(ct_city)
-print(f"  {'city_mix (chi2)':28s}: chi2={chi2_city:.4f}, p={p_city:.4f}")
+log(f"  {'city_mix (chi2)':28s}: chi2={chi2_city:.4f}, p={p_city:.4f}")
 
 # -------------------------------------------------------------------------
 # 4. Primary & Secondary Customer-Level Tests (Unit of Randomization)
 # -------------------------------------------------------------------------
-print("\n" + "=" * 72)
-print("4. CUSTOMER-LEVEL RESULTS (ALL 42,000 ASSIGNED USERS)")
-print("=" * 72)
+log("\n" + "=" * 72)
+log("4. CUSTOMER-LEVEL RESULTS (ALL 42,000 ASSIGNED USERS)")
+log("=" * 72)
 summary_rows = []
 
 def record_welch(metric_name, level, t_s, c_s, note=""):
@@ -207,7 +219,7 @@ record_welch("total_cm_before_fixed_per_user", "customer", ut["total_cm_bf"], uc
 
 # Mann-Whitney robustness check on Q12
 u_stat, p_mwu = stats.mannwhitneyu(ut["night_orders"], uc["night_orders"], alternative="two-sided")
-print(f"Mann-Whitney robustness (night_orders_per_user): U={u_stat:,.0f}, p={p_mwu:.4e}")
+log(f"Mann-Whitney robustness (night_orders_per_user): U={u_stat:,.0f}, p={p_mwu:.4e}")
 
 # Conditional repeat rate (caution: post-treatment selection!)
 ut_act = ut.loc[ut["activated_night"] == 1]
@@ -222,9 +234,9 @@ record_prop(
 # -------------------------------------------------------------------------
 # 5. Order-Level Night Guardrails (Clustered SEs by customer_id!)
 # -------------------------------------------------------------------------
-print("\n" + "=" * 72)
-print("5. ORDER-LEVEL NIGHT GUARDRAILS (CUSTOMER-CLUSTERED SEs)")
-print("=" * 72)
+log("\n" + "=" * 72)
+log("5. ORDER-LEVEL NIGHT GUARDRAILS (CUSTOMER-CLUSTERED SEs)")
+log("=" * 72)
 for col, note in [
     ("gmv", "AOV"),
     ("delivery_fee", "Treatment fee drop"),
@@ -241,11 +253,11 @@ for col, note in [
         "abs_lift": coef, "rel_lift_pct": rel, "ci_low": lo, "ci_high": hi,
         "se": se_cl, "p_value": p, "note": f"{note} (naive_se={se_naive:.4f})",
     })
-    print(f"  {col:18s}: cl_se={se_cl:.4f} vs naive_se={se_naive:.4f} (ratio={se_cl/se_naive:.2f}x)")
+    log(f"  {col:18s}: cl_se={se_cl:.4f} vs naive_se={se_naive:.4f} (ratio={se_cl/se_naive:.2f}x)")
 
 exp_summary = pd.DataFrame(summary_rows)
-print("\n=== Full Experiment Summary Table ===")
-print(
+log("\n=== Full Experiment Summary Table ===")
+log(
     exp_summary[["level", "metric", "treat_mean", "ctrl_mean", "abs_lift", "rel_lift_pct", "ci_low", "ci_high", "p_value"]]
     .round(4).to_string(index=False)
 )
@@ -271,8 +283,8 @@ for city in sorted(users["city"].unique()):
 city_df = pd.DataFrame(city_rows)
 city_df["p_fdr_bh"] = multipletests(city_df["p_value"], method="fdr_bh")[1]
 city_df["cm_bf_p_fdr_bh"] = multipletests(city_df["cm_bf_p_value"], method="fdr_bh")[1]
-print("\n=== Experiment By City (BH-FDR corrected) ===")
-print(city_df.round(4).to_string(index=False))
+log("\n=== Experiment By City (BH-FDR corrected) ===")
+log(city_df.round(4).to_string(index=False))
 
 # -------------------------------------------------------------------------
 # 7. Weekly Novelty / Decay Check (Weeks 9-16)
@@ -285,8 +297,8 @@ wk_orders["assigned_users"] = np.where(wk_orders["experiment_group"] == "free_de
 wk_orders["orders_per_user"] = wk_orders["orders"] / wk_orders["assigned_users"]
 wk_piv = wk_orders.pivot(index="order_week", columns="experiment_group", values="orders_per_user").reset_index()
 wk_piv["rel_lift_pct"] = (wk_piv["free_delivery"] / wk_piv["control"] - 1) * 100
-print("\n=== Weekly Night Orders per Assigned User (Weeks 9-16) ===")
-print(wk_piv.round(4).to_string(index=False))
+log("\n=== Weekly Night Orders per Assigned User (Weeks 9-16) ===")
+log(wk_piv.round(4).to_string(index=False))
 
 # -------------------------------------------------------------------------
 # 8. Power / MDE Check (80% power, alpha=0.05)
@@ -298,10 +310,14 @@ d_mde = TTestIndPower().solve_power(
 )
 mde_abs = d_mde * sd_c
 mde_pct = mde_abs / uc["night_orders"].mean() * 100
-print(f"\nMDE (80% power, alpha=0.05): {mde_abs:.4f} night orders/user ({mde_pct:.2f}% relative lift)")
+log(f"\nMDE (80% power, alpha=0.05): {mde_abs:.4f} night orders/user ({mde_pct:.2f}% relative lift)")
 
 # Export for Streamlit
 exp_summary.to_csv(APP_DIR / "experiment_summary.csv", index=False)
 city_df.to_csv(APP_DIR / "experiment_by_city.csv", index=False)
 wk_piv.to_csv(APP_DIR / "experiment_weekly.csv", index=False)
-print(f"\nExported 3 CSVs to: {APP_DIR.relative_to(ROOT)}")
+log(f"\nExported 3 CSVs to: {APP_DIR.relative_to(ROOT)}")
+
+
+OUT_PATH.write_text("\n".join(lines), encoding="utf-8")
+log(f"\n-------------Saved audit report to {OUT_PATH} ---------------")
